@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6 Months Comeback Challenge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar glass-card">
+      <div>
+        <p class="eyebrow">6 Months Comeback Challenge</p>
+        <h1>Stay Consistent. Stay Strong.</h1>
+      </div>
+      <div class="header-meta">
+        <p id="todayDate">Loading date...</p>
+        <p id="countdownText">Countdown loading...</p>
+      </div>
+    </header>
+
+    <section class="stats-panel glass-card grid-4" aria-label="Challenge overview">
+      <article class="stat-card">
+        <p>Total Days</p>
+        <strong id="totalDays">184</strong>
+      </article>
+      <article class="stat-card">
+        <p>Days Completed</p>
+        <strong id="daysCompleted">0</strong>
+      </article>
+      <article class="stat-card">
+        <p>Days Remaining</p>
+        <strong id="daysRemaining">184</strong>
+      </article>
+      <article class="stat-card">
+        <p>Days Completed So Far</p>
+        <strong id="daysCompletedSoFar">0%</strong>
+      </article>
+    </section>
+
+    <main class="main-grid">
+      <section class="dashboard-panel glass-card">
+        <div class="dashboard-hero">
+          <div>
+            <p class="eyebrow">Welcome back</p>
+            <h2 id="userName">Friend</h2>
+            <p class="muted" id="subMessage">Let's build your comeback.</p>
+          </div>
+          <div class="dashboard-photo-frame">
+            <img id="beforePhotoDisplay" alt="Day 1 photo" src="" />
+            <span>Day 1 Reminder</span>
+          </div>
+        </div>
+
+        <div class="dashboard-cards grid-3">
+          <article class="mini-card">
+            <p>Current Streak</p>
+            <strong id="currentStreak">0</strong>
+          </article>
+          <article class="mini-card">
+            <p>Best Streak</p>
+            <strong id="bestStreak">0</strong>
+          </article>
+          <article class="mini-card">
+            <p>Completion %</p>
+            <strong id="completionPercent">0%</strong>
+          </article>
+        </div>
+
+        <div class="progress-sheet">
+          <div class="progress-header">
+            <p>Progress</p>
+            <span id="percentageLabel">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="motivation-card">
+          <p class="eyebrow">Daily Motivation</p>
+          <h3 id="dailyQuote">Remember why you started.</h3>
+          <p id="dailyMessage" class="muted">This is your daily comeback update.</p>
+        </div>
+      </section>
+
+      <section class="task-panel glass-card">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Today's Focus</p>
+            <h2>Daily Tasks</h2>
+          </div>
+          <span id="todayLabel" class="pill">Today</span>
+        </div>
+
+        <div class="task-list">
+          <label class="task-item"><input type="checkbox" data-task="0">Drink 3–4 Litres of Water</label>
+          <label class="task-item"><input type="checkbox" data-task="1">No Junk Food</label>
+          <label class="task-item"><input type="checkbox" data-task="2">No Bad Addiction</label>
+          <label class="task-item"><input type="checkbox" data-task="3">No Pimple Pop</label>
+        </div>
+
+        <button id="completeBtn" class="primary-btn" disabled>Complete Today</button>
+        <p class="helper-text" id="completeHint">Tick all tasks to unlock today's completion.</p>
+      </section>
+
+      <section class="calendar-panel glass-card">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Challenge Calendar</p>
+            <h2>July to December</h2>
+          </div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </section>
+
+      <section class="stats-summary glass-card">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Challenge Stats</p>
+            <h2>Performance Review</h2>
+          </div>
+        </div>
+        <div class="summary-list">
+          <div><span>Days Completed</span><strong id="statCompleted">0</strong></div>
+          <div><span>Days Missed</span><strong id="statMissed">0</strong></div>
+          <div><span>Current Streak</span><strong id="statCurrentStreak">0</strong></div>
+          <div><span>Best Streak</span><strong id="statBestStreak">0</strong></div>
+          <div><span>Completion %</span><strong id="statPercent">0%</strong></div>
+          <div><span>Remaining Days</span><strong id="statRemaining">184</strong></div>
+        </div>
+        <div class="legend-row">
+          <span class="legend green">Completed</span>
+          <span class="legend red">Missed</span>
+          <span class="legend yellow">Today</span>
+          <span class="legend gray">Upcoming</span>
+        </div>
+      </section>
+    </main>
+
+    <section class="final-panel glass-card hidden" id="finalPanel">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Final Celebration</p>
+          <h2>Congratulations</h2>
+        </div>
+      </div>
+      <div class="final-grid">
+        <div class="final-photo-panel">
+          <div>
+            <p>Before Photo</p>
+            <img id="finalBeforePhoto" alt="Before photo" src="" />
+          </div>
+          <div>
+            <p>After Photo</p>
+            <img id="finalAfterPhoto" alt="After photo" src="" />
+          </div>
+        </div>
+        <div class="final-summary">
+          <p class="celebrate">You kept the promise you made to yourself.</p>
+          <div class="summary-list">
+            <div><span>Total Completed Days</span><strong id="finalCompleted">0</strong></div>
+            <div><span>Final Streak</span><strong id="finalStreak">0</strong></div>
+            <div><span>Best Streak</span><strong id="finalBest">0</strong></div>
+            <div><span>Final Completion</span><strong id="finalPercent">0%</strong></div>
+          </div>
+          <button id="downloadReport" class="primary-btn">Download Final Report</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="overlay hidden" id="onboardOverlay">
+    <div class="overlay-card glass-card">
+      <h2>Begin Your 6 Months Comeback</h2>
+      <p class="muted">Enter your name and upload your Day 1 face photo to start the challenge.</p>
+      <label class="input-label">
+        Your name
+        <input type="text" id="nameInput" placeholder="Enter your name" autocomplete="name">
+      </label>
+      <label class="input-label file-input">
+        Day 1 Face Photo
+        <input type="file" id="photoInput" accept="image/*">
+      </label>
+      <div class="photo-preview hidden" id="photoPreviewWrap">
+        <p>Preview</p>
+        <img id="photoPreview" alt="Day 1 preview" src="">
+      </div>
+      <button id="startChallengeBtn" class="primary-btn" disabled>Start Challenge</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="dayDetailModal">
+    <div class="overlay-card glass-card small-card">
+      <button class="close-btn" id="closeDayDetail">×</button>
+      <h3>Day details</h3>
+      <p id="detailDate">Date</p>
+      <div class="detail-tasks">
+        <p><strong>Status:</strong> <span id="detailStatus"></span></p>
+        <ul id="detailTasksList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="afterPhotoOverlay">
+    <div class="overlay-card glass-card">
+      <h2>Upload After Photo</h2>
+      <p class="muted">You've finished the final day. Upload your after photo to unlock the celebration.</p>
+      <label class="input-label file-input">
+        After Photo
+        <input type="file" id="afterPhotoInput" accept="image/*">
+      </label>
+      <div class="photo-preview hidden" id="afterPhotoPreviewWrap">
+        <p>Preview</p>
+        <img id="afterPhotoPreview" alt="After preview" src="">
+      </div>
+      <button id="saveAfterPhotoBtn" class="primary-btn" disabled>Finish Challenge</button>
+    </div>
+  </div>
+
+  <div class="confetti hidden" id="confetti"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
