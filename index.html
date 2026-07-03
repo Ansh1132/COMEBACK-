@@ -16,6 +16,7 @@
       <div class="header-meta">
         <p id="todayDate">Loading date...</p>
         <p id="countdownText">Countdown loading...</p>
+        <button id="settingsBtn" class="icon-btn" aria-label="Open settings">⚙️</button>
       </div>
     </header>
 
@@ -46,9 +47,11 @@
             <h2 id="userName">Friend</h2>
             <p class="muted" id="subMessage">Let's build your comeback.</p>
           </div>
-          <div class="dashboard-photo-frame">
-            <img id="beforePhotoDisplay" alt="Day 1 photo" src="" />
-            <span>Day 1 Reminder</span>
+          <div class="motivational-hero-card">
+            <div class="motivational-hero-content">
+              <h2 class="motivational-hero-title">Bhool gya tere beizzati kari thi usne.</h2>
+              <p class="motivational-hero-subtitle">Now prove yourself. Every completed day is one step closer to your comeback.</p>
+            </div>
           </div>
         </div>
 
@@ -94,10 +97,10 @@
         </div>
 
         <div class="task-list">
-          <label class="task-item"><input type="checkbox" data-task="0">Drink 3–4 Litres of Water</label>
-          <label class="task-item"><input type="checkbox" data-task="1">No Junk Food</label>
-          <label class="task-item"><input type="checkbox" data-task="2">No Bad Addiction</label>
-          <label class="task-item"><input type="checkbox" data-task="3">No Pimple Pop</label>
+          <label class="task-item"><input id="taskCheckbox0" type="checkbox" data-task="0"><span class="task-label">Drink 3–4 Litres of Water</span></label>
+          <label class="task-item"><input id="taskCheckbox1" type="checkbox" data-task="1"><span class="task-label">No Junk Food</span></label>
+          <label class="task-item"><input id="taskCheckbox2" type="checkbox" data-task="2"><span class="task-label">No Bad Addiction</span></label>
+          <label class="task-item"><input id="taskCheckbox3" type="checkbox" data-task="3"><span class="task-label">No Pimple Pop</span></label>
         </div>
 
         <button id="completeBtn" class="primary-btn" disabled>Complete Today</button>
@@ -215,6 +218,19 @@
         <img id="afterPhotoPreview" alt="After preview" src="">
       </div>
       <button id="saveAfterPhotoBtn" class="primary-btn" disabled>Finish Challenge</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="settingsOverlay">
+    <div class="overlay-card glass-card small-card">
+      <button class="close-btn" id="closeSettings">×</button>
+      <h2>Settings</h2>
+      <button id="restartChallengeBtn" class="secondary-btn">Restart Challenge</button>
+      <button id="exportBackupBtn" class="secondary-btn">Export Backup</button>
+      <label class="input-label file-input">
+        Import Backup
+        <input type="file" id="importBackupInput" accept="application/json">
+      </label>
     </div>
   </div>
 

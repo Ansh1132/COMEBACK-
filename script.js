@@ -26,7 +26,6 @@ const daysRemainingEl = document.getElementById('daysRemaining');
 const daysCompletedSoFarEl = document.getElementById('daysCompletedSoFar');
 const userNameEl = document.getElementById('userName');
 const subMessageEl = document.getElementById('subMessage');
-const beforePhotoDisplay = document.getElementById('beforePhotoDisplay');
 const currentStreakEl = document.getElementById('currentStreak');
 const bestStreakEl = document.getElementById('bestStreak');
 const completionPercentEl = document.getElementById('completionPercent');
@@ -65,6 +64,12 @@ const afterPhotoPreview = document.getElementById('afterPhotoPreview');
 const afterPhotoPreviewWrap = document.getElementById('afterPhotoPreviewWrap');
 const saveAfterPhotoBtn = document.getElementById('saveAfterPhotoBtn');
 const detailDateEl = document.getElementById('detailDate');
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsOverlay = document.getElementById('settingsOverlay');
+const closeSettingsBtn = document.getElementById('closeSettings');
+const restartChallengeBtn = document.getElementById('restartChallengeBtn');
+const exportBackupBtn = document.getElementById('exportBackupBtn');
+const importBackupInput = document.getElementById('importBackupInput');
 const detailStatusEl = document.getElementById('detailStatus');
 const detailTasksListEl = document.getElementById('detailTasksList');
 const taskCheckboxes = Array.from(document.querySelectorAll('.task-item input'));
@@ -109,6 +114,108 @@ function loadData() {
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(challengeData));
+}
+
+function getTodayEntry(createIfMissing = false) {
+  const todayKey = getTodayKey();
+  let entry = challengeData.entries[todayKey];
+  if (!entry && createIfMissing) {
+    entry = { tasks: [false, false, false, false], status: 'pending' };
+    challengeData.entries[todayKey] = entry;
+  }
+  return entry;
+}
+
+function handleTaskCheckboxChange() {
+  const todayKey = getTodayKey();
+  const entry = getTodayEntry(true);
+  entry.tasks = taskCheckboxes.map((checkbox) => checkbox.checked);
+  if (entry.status !== 'completed') {
+    entry.status = 'pending';
+  }
+  saveData();
+  updateTaskSection();
+}
+
+function openSettings() {
+  settingsOverlay.classList.remove('hidden');
+}
+
+function closeSettings() {
+  settingsOverlay.classList.add('hidden');
+}
+
+function restartChallenge() {
+  challengeData = {
+    name: '',
+    beforePhoto: '',
+    afterPhoto: '',
+    entries: {}
+  };
+  saveData();
+  onboardOverlay.classList.remove('hidden');
+  dayDetailModal.classList.add('hidden');
+  afterPhotoOverlay.classList.add('hidden');
+  finalPanel.classList.add('hidden');
+  closeSettings();
+  nameInput.value = '';
+  photoInput.value = '';
+  photoPreview.src = '';
+  photoPreviewWrap.classList.add('hidden');
+  afterPhotoInput.value = '';
+  afterPhotoPreview.src = '';
+  afterPhotoPreviewWrap.classList.add('hidden');
+  startChallengeBtn.disabled = true;
+  taskCheckboxes.forEach((checkbox) => {
+    checkbox.checked = false;
+    checkbox.disabled = false;
+  });
+  completeBtn.disabled = true;
+  completeBtn.textContent = 'Complete Today';
+  completeHintEl.textContent = 'Tick all tasks to unlock today\'s completion.';
+  generateCalendar();
+  updateDashboard();
+}
+
+function exportBackup() {
+  const backupData = JSON.stringify(challengeData, null, 2);
+  const blob = new Blob([backupData], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'comeback-challenge-backup.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) {
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (loadEvent) => {
+    try {
+      const parsed = JSON.parse(loadEvent.target.result);
+      if (parsed && typeof parsed === 'object') {
+        challengeData = {
+          name: parsed.name || '',
+          beforePhoto: parsed.beforePhoto || '',
+          afterPhoto: parsed.afterPhoto || '',
+          entries: parsed.entries || {}
+        };
+        saveData();
+        closeSettings();
+        generateCalendar();
+        updateDashboard();
+      }
+    } catch (error) {
+      console.warn('Invalid backup file.', error);
+    }
+  };
+  reader.readAsText(file);
 }
 
 function isSameDay(dateA, dateB) {
@@ -209,7 +316,6 @@ function updateDashboard() {
   daysRemainingEl.textContent = Math.max(totalDays - stats.completed, 0);
   daysCompletedSoFarEl.textContent = `${stats.completionPercent}%`;
   userNameEl.textContent = challengeData.name || 'Friend';
-  beforePhotoDisplay.src = challengeData.beforePhoto || '';
   currentStreakEl.textContent = stats.currentStreak;
   bestStreakEl.textContent = stats.bestStreak;
   completionPercentEl.textContent = `${stats.completionPercent}%`;
@@ -255,11 +361,10 @@ function updateTaskSection() {
   const todayKey = getTodayKey();
   const entry = challengeData.entries[todayKey];
   const completedToday = entry && entry.status === 'completed';
+  const savedTasks = entry && Array.isArray(entry.tasks) ? entry.tasks : [false, false, false, false];
   taskCheckboxes.forEach((checkbox, index) => {
     checkbox.disabled = completedToday;
-    if (completedToday) {
-      checkbox.checked = !!entry.tasks[index];
-    }
+    checkbox.checked = !!savedTasks[index];
   });
   if (completedToday) {
     completeBtn.textContent = 'Already Completed';
@@ -285,7 +390,7 @@ function generateCalendar() {
     const monthBlock = document.createElement('div');
     const monthTitle = document.createElement('div');
     monthTitle.className = 'month-title';
-    monthTitle.innerHTML = `<span>${monthNames[monthIndex]}</span><small>${new Date(now.getFullYear(), month).toLocaleString('en-US', { month: 'short' })}</small>`;
+    monthTitle.innerHTML = `<span>${monthNames[monthIndex]}</span><small>${new Date(now.getFullYear(), month, 1).toLocaleString('en-US', { month: 'short' })}</small>`;
     monthBlock.appendChild(monthTitle);
 
     const monthRow = document.createElement('div');
@@ -441,9 +546,6 @@ function initializeApp() {
     onboardOverlay.classList.remove('hidden');
   } else {
     onboardOverlay.classList.add('hidden');
-  }
-  if (challengeData.beforePhoto) {
-    beforePhotoDisplay.src = challengeData.beforePhoto;
   }
   generateCalendar();
   updateDashboard();
@@ -621,7 +723,7 @@ async function downloadReport() {
 
 function attachEventListeners() {
   taskCheckboxes.forEach((checkbox) => {
-    checkbox.addEventListener('change', updateTaskSection);
+    checkbox.addEventListener('change', handleTaskCheckboxChange);
   });
   completeBtn.addEventListener('click', completeToday);
   nameInput.addEventListener('input', updateOnboardingState);
@@ -634,6 +736,14 @@ function attachEventListeners() {
   afterPhotoInput.addEventListener('change', handleAfterPhotoUpload);
   saveAfterPhotoBtn.addEventListener('click', saveAfterPhoto);
   downloadReportBtn.addEventListener('click', downloadReport);
+  settingsBtn.addEventListener('click', openSettings);
+  closeSettingsBtn.addEventListener('click', closeSettings);
+  restartChallengeBtn.addEventListener('click', restartChallenge);
+  exportBackupBtn.addEventListener('click', exportBackup);
+  importBackupInput.addEventListener('change', importBackup);
+  settingsOverlay.addEventListener('click', (event) => {
+    if (event.target === settingsOverlay) closeSettings();
+  });
 }
 
 attachEventListeners();
