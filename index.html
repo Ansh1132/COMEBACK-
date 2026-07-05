@@ -93,18 +93,30 @@
             <p class="eyebrow">Today's Focus</p>
             <h2>Daily Tasks</h2>
           </div>
-          <span id="todayLabel" class="pill">Today</span>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+            <span id="todayLabel" class="pill">Today</span>
+            <div id="todayProgress" class="today-progress">0 / 11</div>
+          </div>
         </div>
 
         <div class="task-list">
-          <label class="task-item"><input id="taskCheckbox0" type="checkbox" data-task="0"><span class="task-label">Drink 3–4 Litres of Water</span></label>
-          <label class="task-item"><input id="taskCheckbox1" type="checkbox" data-task="1"><span class="task-label">No Junk Food</span></label>
-          <label class="task-item"><input id="taskCheckbox2" type="checkbox" data-task="2"><span class="task-label">No Bad Addiction</span></label>
-          <label class="task-item"><input id="taskCheckbox3" type="checkbox" data-task="3"><span class="task-label">No Pimple Pop</span></label>
+          <label class="task-item"><input id="taskCheckbox0" type="checkbox" data-task="0"><span class="task-label">Drink 3–4L Water</span></label>
+          <label class="task-item"><input id="taskCheckbox1" type="checkbox" data-task="1"><span class="task-label">Eat 4–5 Healthy Meals</span></label>
+          <label class="task-item"><input id="taskCheckbox2" type="checkbox" data-task="2"><span class="task-label">Eat Protein (Milk / Eggs / Paneer / Soya / Dal)</span></label>
+          <label class="task-item"><input id="taskCheckbox3" type="checkbox" data-task="3"><span class="task-label">Exercise / Workout (45–60 min)</span></label>
+          <label class="task-item"><input id="taskCheckbox4" type="checkbox" data-task="4"><span class="task-label">Sleep Before 10:00 PM</span></label>
+          <label class="task-item"><input id="taskCheckbox5" type="checkbox" data-task="5"><span class="task-label">Sleep 8+ Hours</span></label>
+          <label class="task-item"><input id="taskCheckbox6" type="checkbox" data-task="6"><span class="task-label">Face Wash (Morning & Night)</span></label>
+          <label class="task-item"><input id="taskCheckbox7" type="checkbox" data-task="7"><span class="task-label">No Pimple Popping</span></label>
+          <label class="task-item"><input id="taskCheckbox8" type="checkbox" data-task="8"><span class="task-label">No Junk Food</span></label>
+          <label class="task-item"><input id="taskCheckbox9" type="checkbox" data-task="9"><span class="task-label">No Masturbation</span></label>
+          <label class="task-item"><input id="taskCheckbox10" type="checkbox" data-task="10"><span class="task-label">Study (Minimum 2 Hours)</span></label>
         </div>
 
         <button id="completeBtn" class="primary-btn" disabled>Complete Today</button>
         <p class="helper-text" id="completeHint">Tick all tasks to unlock today's completion.</p>
+        <div id="taskWarning" class="task-warning hidden"></div>
+        <div id="milestoneBadges" class="milestone-badges" aria-hidden="false"></div>
       </section>
 
       <section class="calendar-panel glass-card">

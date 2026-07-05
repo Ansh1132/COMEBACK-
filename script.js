@@ -1,9 +1,16 @@
 const STORAGE_KEY = 'comebackChallengeData';
 const TASK_LABELS = [
-  'Drink 3–4 Litres of Water',
+  'Drink 3–4L Water',
+  'Eat 4–5 Healthy Meals',
+  'Eat Protein (Milk / Eggs / Paneer / Soya / Dal)',
+  'Exercise / Workout (45–60 min)',
+  'Sleep Before 10:00 PM',
+  'Sleep 8+ Hours',
+  'Face Wash (Morning & Night)',
+  'No Pimple Popping',
   'No Junk Food',
-  'No Bad Addiction',
-  'No Pimple Pop'
+  'No Masturbation',
+  'Study (Minimum 2 Hours)'
 ];
 const QUOTES = [
   'Remember why you started.',
@@ -74,7 +81,11 @@ const detailStatusEl = document.getElementById('detailStatus');
 const detailTasksListEl = document.getElementById('detailTasksList');
 const taskCheckboxes = Array.from(document.querySelectorAll('.task-item input'));
 const todayLabelEl = document.getElementById('todayLabel');
+const todayProgressEl = document.getElementById('todayProgress');
+const milestoneBadgesEl = document.getElementById('milestoneBadges');
+const taskWarningEl = document.getElementById('taskWarning');
 const totalDays = 184;
+const MILESTONES = [7, 30, 60, 90, 183];
 
 let challengeData = loadData();
 const now = new Date();
@@ -120,7 +131,7 @@ function getTodayEntry(createIfMissing = false) {
   const todayKey = getTodayKey();
   let entry = challengeData.entries[todayKey];
   if (!entry && createIfMissing) {
-    entry = { tasks: [false, false, false, false], status: 'pending' };
+    entry = { tasks: new Array(TASK_LABELS.length).fill(false), status: 'pending' };
     challengeData.entries[todayKey] = entry;
   }
   return entry;
@@ -129,7 +140,7 @@ function getTodayEntry(createIfMissing = false) {
 function handleTaskCheckboxChange() {
   const todayKey = getTodayKey();
   const entry = getTodayEntry(true);
-  entry.tasks = taskCheckboxes.map((checkbox) => checkbox.checked);
+  entry.tasks = taskCheckboxes.map((checkbox) => checkbox.checked).slice(0, TASK_LABELS.length);
   if (entry.status !== 'completed') {
     entry.status = 'pending';
   }
@@ -355,17 +366,33 @@ function updateDashboard() {
   }
 
   updateTaskSection();
+  // Render milestone badges
+  if (milestoneBadgesEl) {
+    const html = MILESTONES.map((m) => `
+      <span class="badge ${stats.completed >= m ? 'earned' : ''}">${m}d</span>
+    `).join('');
+    milestoneBadgesEl.innerHTML = html;
+  }
 }
 
 function updateTaskSection() {
   const todayKey = getTodayKey();
   const entry = challengeData.entries[todayKey];
   const completedToday = entry && entry.status === 'completed';
-  const savedTasks = entry && Array.isArray(entry.tasks) ? entry.tasks : [false, false, false, false];
+  const savedTasks = entry && Array.isArray(entry.tasks)
+    ? entry.tasks.concat(new Array(TASK_LABELS.length).fill(false)).slice(0, TASK_LABELS.length)
+    : new Array(TASK_LABELS.length).fill(false);
+  // If saved entry exists but length mismatches, migrate to padded array without losing data
+  if (entry && Array.isArray(entry.tasks) && entry.tasks.length !== TASK_LABELS.length) {
+    entry.tasks = savedTasks.slice();
+    saveData();
+  }
   taskCheckboxes.forEach((checkbox, index) => {
     checkbox.disabled = completedToday;
     checkbox.checked = !!savedTasks[index];
   });
+  const checkedCount = savedTasks.filter(Boolean).length;
+  if (todayProgressEl) todayProgressEl.textContent = `${checkedCount} / ${TASK_LABELS.length}`;
   if (completedToday) {
     completeBtn.textContent = 'Already Completed';
     completeBtn.disabled = true;
@@ -376,6 +403,29 @@ function updateTaskSection() {
     completeHintEl.textContent = taskCheckboxes.every((checkbox) => checkbox.checked)
       ? 'Ready to save today and keep your streak.'
       : 'Tick all tasks to unlock today\'s completion.';
+  }
+
+  // Show a gentle warning if yesterday was missed and today is not fully checked
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  let yesterdayMissed = false;
+  if (yesterdayDate >= challengeStart) {
+    const yKey = getDateKey(yesterdayDate);
+    const yEntry = challengeData.entries[yKey];
+    const yDateObj = new Date(yesterdayDate);
+    yDateObj.setHours(0, 0, 0, 0);
+    if (yDateObj < new Date()) {
+      yesterdayMissed = !yEntry || yEntry.status !== 'completed';
+    }
+  }
+  if (taskWarningEl) {
+    if (!taskCheckboxes.every((c) => c.checked) && yesterdayMissed) {
+      taskWarningEl.classList.remove('hidden');
+      taskWarningEl.textContent = "You missed yesterday — don’t let one day become two. Finish today's tasks.";
+    } else {
+      taskWarningEl.classList.add('hidden');
+      taskWarningEl.textContent = '';
+    }
   }
 
   todayLabelEl.textContent = 'Today';
@@ -532,13 +582,15 @@ function completeToday() {
     return;
   }
   challengeData.entries[todayKey] = {
-    tasks: taskCheckboxes.map((checkbox) => checkbox.checked),
+    tasks: taskCheckboxes.map((checkbox) => checkbox.checked).slice(0, TASK_LABELS.length),
     status: 'completed',
     completedAt: new Date().toISOString()
   };
   saveData();
   generateCalendar();
   updateDashboard();
+  // show a short motivational message after completing today's tasks
+  dailyMessageEl.textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
 }
 
 function initializeApp() {

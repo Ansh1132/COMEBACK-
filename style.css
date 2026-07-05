@@ -410,6 +410,47 @@ input::-webkit-autofill {
   gap: 12px;
 }
 
+.today-progress {
+  font-weight: 700;
+  background: rgba(255,255,255,0.03);
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.milestone-badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+.badge.earned {
+  background: linear-gradient(135deg, rgba(125,242,217,0.12), rgba(125,242,217,0.06));
+  color: var(--accent-strong);
+  border-color: rgba(125,242,217,0.12);
+}
+
+.task-warning {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255,107,114,0.08);
+  color: #ffb6b9;
+  border: 1px solid rgba(255,107,114,0.12);
+  font-size: 0.95rem;
+}
+
 .task-item {
   position: relative;
   display: flex;
